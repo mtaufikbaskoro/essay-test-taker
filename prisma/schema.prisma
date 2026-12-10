@@ -9,3 +9,65 @@ generator client {
 datasource db {
   provider = "mysql"
 }
+
+enum AttemptStatus {
+  IN_PROGRESS
+  GRADED
+}
+
+model Exam {
+  id              String     @id @default(cuid())
+  title           String
+  description     String?    @db.Text
+  durationMinutes Int?
+  isPublished     Boolean    @default(false)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  questions       Question[]
+  attempts        Attempt[]
+}
+
+model Question {
+  id        String   @id @default(cuid())
+  examId    String
+  exam      Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  order     Int
+  prompt    String   @db.Text
+  answerKey String   @db.LongText
+  maxScore  Int      @default(10)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  answers   Answer[]
+
+  @@index([examId, order])
+}
+
+model Attempt {
+  id            String        @id @default(cuid())
+  examId        String
+  exam          Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
+  takerName     String?
+  status        AttemptStatus @default(IN_PROGRESS)
+  startedAt     DateTime      @default(now())
+  submittedAt   DateTime?
+  totalScore    Float?
+  maxTotalScore Int?
+  answers       Answer[]
+
+  @@index([examId, startedAt])
+}
+
+model Answer {
+  id             String   @id @default(cuid())
+  attemptId      String
+  attempt        Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId     String
+  question       Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  content        String   @db.LongText
+  ratcliffScore  Float?
+  winnowingScore Float?
+  score          Float?
+  updatedAt      DateTime @updatedAt
+
+  @@unique([attemptId, questionId])
+}

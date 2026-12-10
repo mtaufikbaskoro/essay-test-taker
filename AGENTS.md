@@ -36,3 +36,9 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Project Conventions: Shared Components
+
+- Selalu periksa dan gunakan kembali komponen bersama (*shared components*) di `components/ui/` (`shadcn/ui`) dan `components/` sebelum membuat elemen UI atau pola tampilan baru.
+- Jika suatu komponen UI, layout, form, kartu, atau kontrol interaktif digunakan di lebih dari satu halaman/fitur (atau berpotensi dipakai ulang), ekstrak menjadi *shared component* di `components/` dengan props yang jelas dan dapat dikonfigurasi, alih-alih menduplikasi markup atau logika di dalam `app/`.
+- Pertahankan konsistensi styling dengan Tailwind CSS dan utilitas `cn()` dari `lib/utils.ts`.
